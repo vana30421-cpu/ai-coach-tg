@@ -513,3 +513,13 @@ Merged PR: [#41 — Add LIFEOS applied mastery and five-minute learning](https:/
 - Main-branch source verification confirms app build `LIFEOS-20261115-14`, content asset query `20261115-1`, Service Worker cache `life-os-v209`, and core catalogue export.
 - Pages deployment/live URL reflection and physical Android/Telegram WebView QA are still not independently confirmed.
 - PR #50 curriculum expansion remains open and non-mergeable; the full learning-content rebuild is not complete.
+
+
+## 2026-12-02 — LIFEOS Director & Growth Lab (additive)
+- Added a dashboard Strategic Center without replacing existing dashboard cards, next-step intelligence, daily momentum, tasks, calendar, learning, health, Jarvis, or stored records.
+- Added date-rotated offline micro-practice across chess, critical thinking, business strategy, finance, programming, mathematics, language, health and communication. Completion is optional and stored in a separate lifeos_director_v1 localStorage namespace; no streak penalties or XP.
+- Added a chess practice path with daily themes (tactical scan, undefended pieces, forks, pins, discovered attacks, king safety and endgames). The app records self-reported practice and does not claim engine-based move evaluation.
+- Added an optional weekly strategic review with a bounded 52-entry history.
+- Added opt-in morning / midday / evening reminders through the existing notification center. Browser permission is requested only after user action. Background delivery after the PWA is closed is not guaranteed without push infrastructure.
+- Added lifeos-director.js to the page and offline Service Worker cache; cache namespace life-os-v213, build LIFEOS-20261202-1.
+- Regression tests cover additive loading, offline precache, skill coverage, reminder integration and bounded review history. CI, GitHub Pages deployment and physical Android / Telegram WebView behavior must be checked separately.
