@@ -3,7 +3,7 @@
 - Added a lightweight offline-first UX layer for the existing task screen: quick task entry, voice dictation for text fields where browser speech recognition is available, one-tap duration presets (5–90 minutes), deadline shortcuts (today/tomorrow/next week/no date), and difficulty shortcuts.
 - Added responsive overflow handling for long task text and narrow screens. Existing task schema, IDs, local state, and renderers remain unchanged; quick entry opens the existing task editor and uses its existing save path.
 - Added the module to the app shell and Service Worker precache; build marker `LIFEOS-20261206-1`, cache `life-os-v213`.
-- Regression test added. Automated execution, CI, Pages deployment, live URL, and physical Android/Telegram WebView verification are not yet confirmed. Browser speech recognition availability and permission depend on the browser/device; text entry remains available without it.
+- Regression coverage: LIFEOS checks passed on commit `c956edb16979869c6413d84752f3bfd1f0cc7cb9` (297/297 tests; browser and Worker syntax checks passed). GitHub Pages build/deploy workflow also succeeded for that commit. Direct live-page inspection and physical Android/Telegram WebView verification remain outstanding. Browser speech recognition availability and permission depend on the browser/device; text entry remains available without it.
 
 ## 2026-11-25 — Home screen clarity pass (additive)
 
