@@ -61,6 +61,7 @@
     header.insertAdjacentElement('afterend', card);
     app.dataset.lifeosQuickTask = '1';
     var input = byId('lifeosQuickTaskInput');
+    if (input) input.dataset.voiceAttached = '1';
     var mic = card.querySelector('.lifeos-quick-task-mic');
     function openEditor() {
       var title = input.value.trim();
