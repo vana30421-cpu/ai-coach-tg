@@ -1,3 +1,10 @@
+## 2026-12-06 — Productivity and task-entry UX (additive)
+
+- Added a lightweight offline-first UX layer for the existing task screen: quick task entry, voice dictation for text fields where browser speech recognition is available, one-tap duration presets (5–90 minutes), deadline shortcuts (today/tomorrow/next week/no date), and difficulty shortcuts.
+- Added responsive overflow handling for long task text and narrow screens. Existing task schema, IDs, local state, and renderers remain unchanged; quick entry opens the existing task editor and uses its existing save path.
+- Added the module to the app shell and Service Worker precache; build marker `LIFEOS-20261206-1`, cache `life-os-v213`.
+- Regression test added. Automated execution, CI, Pages deployment, live URL, and physical Android/Telegram WebView verification are not yet confirmed. Browser speech recognition availability and permission depend on the browser/device; text entry remains available without it.
+
 ## 2026-11-25 — Home screen clarity pass (additive)
 
 - Fixed the recovery bedtime input validator to accept valid `HH:MM` values; regression coverage now exercises saving `22:45`.\n- Added a lightweight dashboard organizer that preserves the original renderer and moves existing dashboard cards into a clear hierarchy: next action, tasks, habits and focus first; planning, progress and extra tools collapsed below.
