@@ -9,18 +9,23 @@ const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const moduleSource = fs.readFileSync(path.join(root, 'lifeos-productivity-ux.js'), 'utf8');
 
 test('productivity UX module loads after core app and is precached', () => {
-  assert.ok(html.includes('app.js?v='));
-  assert.ok(html.includes('app.js?v='));
-  assert.match(sw, /\.\/lifeos-productivity-ux\.js/);
+  const appIndex = html.indexOf('app.js?v=');
+  const uxIndex = html.indexOf('lifeos-productivity-ux.js?v=20261206-1');
+  assert.ok(appIndex >= 0);
+  assert.ok(uxIndex > appIndex);
+  assert.ok(sw.includes('./lifeos-productivity-ux.js'));
+  assert.ok(sw.includes("const CACHE='life-os-v213'"));
 });
+
 test('task quick add, speech input, and one-tap duration/deadline shortcuts exist', () => {
   assert.match(moduleSource, /lifeosQuickTaskInput/);
   assert.match(moduleSource, /SpeechRecognition/);
   assert.match(moduleSource, /lifeosDurationShortcuts/);
   assert.match(moduleSource, /lifeosDueShortcuts/);
 });
+
 test('UI handles narrow screens and long text without changing stored task schema', () => {
   assert.match(moduleSource, /overflow-wrap:anywhere/);
-  assert.match(moduleSource, /@media\(max-width:420px\)/);
-  assert.doesNotMatch(moduleSource, /localStorage\.clear|state\.tasks\s*=\s*\[\]/);
+  assert.match(moduleSource, /@media\\(max-width:420px\\)/);
+  assert.doesNotMatch(moduleSource, /localStorage\\.clear|state\\.tasks\\s*=\\s*\\[\\]/);
 });
