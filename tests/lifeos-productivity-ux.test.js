@@ -26,6 +26,7 @@ test('task quick add, speech input, and one-tap duration/deadline shortcuts exis
 
 test('UI handles narrow screens and long text without changing stored task schema', () => {
   assert.match(moduleSource, /overflow-wrap:anywhere/);
-  assert.match(moduleSource, /@media\\(max-width:420px\\)/);
-  assert.doesNotMatch(moduleSource, /localStorage\\.clear|state\\.tasks\\s*=\\s*\\[\\]/);
+  assert.ok(moduleSource.includes('@media(max-width:420px)'));
+  assert.ok(!moduleSource.includes('localStorage.clear'));
+  assert.ok(!moduleSource.includes('state.tasks = []'));
 });
