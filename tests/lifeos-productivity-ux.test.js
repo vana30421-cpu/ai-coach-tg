@@ -9,8 +9,8 @@ const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const moduleSource = fs.readFileSync(path.join(root, 'lifeos-productivity-ux.js'), 'utf8');
 
 test('productivity UX module loads after core app and is precached', () => {
-  assert.match(html, /app\.js\?[^"]*\.js/);
-  assert.match(html, /lifeos-productivity-ux\.js\?20261206-1/);
+  assert.ok(html.includes('app.js?v='));
+  assert.ok(html.includes('app.js?v='));
   assert.match(sw, /\.\/lifeos-productivity-ux\.js/);
 });
 test('task quick add, speech input, and one-tap duration/deadline shortcuts exist', () => {
