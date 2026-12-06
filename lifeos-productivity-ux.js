@@ -20,7 +20,7 @@
     }
     if (!root || !(window.SpeechRecognition || window.webkitSpeechRecognition)) return;
     root.querySelectorAll('input[type="text"],input[type="search"],textarea').forEach(function (field, index) {
-      if (field.dataset.lifeosVoice) return;
+      if (field.dataset.lifeosVoice || field.dataset.voiceAttached) return;
       field.dataset.lifeosVoice = '1';
       var button = makeButton('🎤', function () {
         var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
