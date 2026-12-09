@@ -30,7 +30,7 @@ function decode(file){
 var p=frontmatter(file.content);if(!p||!(p.f.lifeos===true||p.f.lifeos==='true'))return null;
 var f=p.f,body=p.body.replace(/\n*<!-- LIFEOS_DATA:[\s\S]*? -->\s*$/,'').trim(),m=file.content.match(/<!-- LIFEOS_DATA:([A-Za-z0-9+/=]+) -->/),x={};
 if(m)try{x=unb64(m[1])||{};}catch(e){}
-var original=Object.assign({},x),type=String(f.lifeos_type||''),title=String(f.title||'').trim();
+var original=Object.assign({},x),type=String(f.lifeos_type||''),title=String(f.title||'').trim();original.id=String(f.lifeos_id||original.id||uid());
 if(title)x.title=title;var clean=body.replace(/^#\s+[^\n]*\n*/,'').trim();
 if(clean){if('body'in x)x.body=clean;else if('text'in x)x.text=clean;else x.body=clean;}
 if(f.status)x.status=f.status;if(f.priority)x.priority=f.priority;if(f.due)x.due_date=f.due;
