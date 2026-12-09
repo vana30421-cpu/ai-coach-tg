@@ -1,7 +1,7 @@
 /* LIFEOS Obsidian Bridge — direct vault sync + safe Markdown exchange. */
 (function(){
 'use strict';
-var DB='lifeos-obsidian-bridge',STORE='handles',KEY='active-vault',ROOT='LIFEOS',MAX=5*1024*1024;
+var DB='lifeos-obsidian-bridge',STORE='handles',KEY='active-vault',ROOT='LIFEOS',MAX=5*1024*1024,SYNCING=false,AUTO_SYNC_TIMER=null;
 var S=function(){return window.state||{};},toast=function(m,t){try{window.toast&&window.toast(m,t||'info',4000);}catch(e){}};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var uid=function(){return window.uid?window.uid():'lo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);};
@@ -23,21 +23,41 @@ add('task','Tasks',s.tasks);add('goal','Goals',s.customGoals||s.goals);add('habi
 ['Tasks','Goals','Habits','Projects','Journal','Knowledge','Calendar','Reviews','Kaizen'].forEach(function(folder){var links=out.filter(function(x){return x.path.indexOf(ROOT+'/'+folder+'/')===0;}).map(function(x){return '- [['+x.path.split('/').pop().replace(/\.md$/,'')+']]';});out.push({path:ROOT+'/'+folder+'/'+folder+'.md',content:'# '+folder+'\n\n'+(links.join('\n')||'Пока пусто.')+'\n'});});
 out.unshift({path:ROOT+'/00 - LIFEOS.md',content:'# LIFEOS\n\nЛичная система целей, действий, знаний и постоянных улучшений.\n\n- [[Tasks/Tasks]]\n- [[Goals/Goals]]\n- [[Habits/Habits]]\n- [[Projects/Projects]]\n- [[Journal/Journal]]\n- [[Knowledge/Knowledge]]\n- [[Calendar/Calendar]]\n- [[Reviews/Reviews]]\n- [[Kaizen/Kaizen]]\n'});return out;}
 async function dir(root,path){var cur=root;path.split('/').filter(Boolean).forEach(function(){});for(var part of path.split('/').filter(Boolean))cur=await cur.getDirectoryHandle(part,{create:true});return cur;}
-async function write(root,path,content){var p=path.split('/'),name=p.pop(),d=await dir(root,p.join('/')),h=await d.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(content);await w.close();}
+async function write(root,path,content){var p=path.split('/'),name=p.pop(),d=await dir(root,p.join('/')),h=await d.getFileHandle(name,{create:true});try{var existing=await h.getFile();if(await existing.text()===content)return false;}catch(e){}var w=await h.createWritable();await w.write(content);await w.close();return true;}
 async function readDir(d,prefix,files){for await(var e of d.values()){if(e.kind==='directory')await readDir(e,prefix+'/'+e.name,files);else if(e.kind==='file'&&e.name.toLowerCase().endsWith('.md')){var f=await e.getFile();if(f.size<=MAX)files.push({path:prefix+'/'+e.name,content:await f.text(),lastModified:f.lastModified});}}return files;}
 function frontmatter(raw){var m=String(raw||'').match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/);if(!m)return null;var f={};m[1].split('\n').forEach(function(l){var x=l.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);if(x){try{f[x[1]]=JSON.parse(x[2]);}catch(e){f[x[1]]=x[2].replace(/^["']|["']$/g,'');}}});return {f:f,body:String(raw).slice(m[0].length)};}
-function decode(file){var p=frontmatter(file.content);if(!p||!(p.f.lifeos===true||p.f.lifeos==='true'))return null;var f=p.f,body=p.body.replace(/\n*<!-- LIFEOS_DATA:[\s\S]*? -->\s*$/,'').trim(),m=file.content.match(/<!-- LIFEOS_DATA:([A-Za-z0-9+/=]+) -->/),x={};if(m)try{x=unb64(m[1])||{};}catch(e){}
-var title=String(f.title||'').trim();if(title)x.title=title;var clean=body.replace(/^#\s+[^\n]*\n*/,'').trim();if(clean){if('body'in x)x.body=clean;else if('text'in x)x.text=clean;else x.body=clean;}
-if(f.status)x.status=f.status;if(f.priority)x.priority=f.priority;if(f.due)x.due_date=f.due;if(f.tags)x.tags=String(f.tags).split(',').map(function(v){return v.trim();}).filter(Boolean);
-x.id=String(f.lifeos_id||x.id||uid());var frontTime=Date.parse(f.lifeos_updated_at||x.updatedAt||0)||0,fileTime=Number(file.lastModified||0);x.updatedAt=new Date(Math.max(frontTime,fileTime)||Date.now()).toISOString();return {type:String(f.lifeos_type||''),item:x};}
+function decode(file){
+var p=frontmatter(file.content);if(!p||!(p.f.lifeos===true||p.f.lifeos==='true'))return null;
+var f=p.f,body=p.body.replace(/\n*<!-- LIFEOS_DATA:[\s\S]*? -->\s*$/,'').trim(),m=file.content.match(/<!-- LIFEOS_DATA:([A-Za-z0-9+/=]+) -->/),x={};
+if(m)try{x=unb64(m[1])||{};}catch(e){}
+var original=Object.assign({},x),type=String(f.lifeos_type||''),title=String(f.title||'').trim();
+if(title)x.title=title;var clean=body.replace(/^#\s+[^\n]*\n*/,'').trim();
+if(clean){if('body'in x)x.body=clean;else if('text'in x)x.text=clean;else x.body=clean;}
+if(f.status)x.status=f.status;if(f.priority)x.priority=f.priority;if(f.due)x.due_date=f.due;
+if(f.tags)x.tags=String(f.tags).split(',').map(function(v){return v.trim();}).filter(Boolean);
+x.id=String(f.lifeos_id||x.id||uid());
+var expected=note(type,original),changed=expected!==String(file.content||''),frontTime=Date.parse(f.lifeos_updated_at||original.updatedAt||original.updated_at||original.createdAt||original.created_at||0)||0,fileTime=Number(file.lastModified||0);
+x.updatedAt=new Date(changed?(Math.max(frontTime,fileTime)||Date.now()):(frontTime||fileTime||Date.now())).toISOString();
+return {type:type,item:x};
+}
 function arrayFor(type,s){var map={task:'tasks',goal:Array.isArray(s.customGoals)?'customGoals':'goals',habit:'habits',project:'projects',journal:'journalEntries',knowledge:'secondBrainItems',calendar:'calendarEvents',note:'customNotes'};
 if(type==='review'){s.weeklyReview=s.weeklyReview||{history:[]};return s.weeklyReview.history||(s.weeklyReview.history=[]);}
 if(type==='kaizen'){s.kaizen=s.kaizen||{entries:[]};return s.kaizen.entries||(s.kaizen.entries=[]);}
 var k=map[type];if(!k)return null;return Array.isArray(s[k])?s[k]:(s[k]=[]);}
 function merge(files){var s=S(),c={added:0,updated:0,ignored:0};files.forEach(function(file){var d;try{d=decode(file);}catch(e){c.ignored++;return;}if(!d){c.ignored++;return;}var a=arrayFor(d.type,s);if(!a){c.ignored++;return;}var id=String(d.item.id||d.item.date||''),i=a.findIndex(function(x){return String(x.id||x.date||'')===id;});if(i<0){a.push(d.item);c.added++;}else{var old=a[i],ot=Date.parse(old.updatedAt||old.updated_at||old.createdAt||old.created_at||0)||0,nt=Date.parse(d.item.updatedAt||0)||0;if(nt>=ot){a[i]=Object.assign({},old,d.item);c.updated++;}else c.ignored++;}});return c;}
 async function connect(){if(!window.showDirectoryPicker)throw Error('Этот браузер не поддерживает выбор папки. Используй Markdown-обмен.');var h=await window.showDirectoryPicker({id:'lifeos-obsidian',mode:'readwrite'});if(!await permission(h))throw Error('Не выдано разрешение на Vault');await storeHandle(h);var b=B();b.vaultName=h.name;S().obsidianVaultName=h.name;S().integrations.obsidian.vault=h.name;S().integrations.obsidian.connected=true;save();toast('Vault подключён: '+h.name,'success');render();}
-async function sync(){var h=await loadHandle();if(!h)throw Error('Сначала подключи папку Vault');if(!await permission(h))throw Error('Нет разрешения на чтение и запись');var b=B(),root=await h.getDirectoryHandle(b.folder||ROOT,{create:true}),files=await readDir(root,b.folder||ROOT,[]),c=merge(files),notes=collect(),n=0;for(var x of notes){await write(h,x.path,x.content);n++;}
-b.lastSync=new Date().toISOString();b.lastImport=b.lastSync;b.lastExport=b.lastSync;S().integrations.obsidian.connected=true;S().integrations.obsidian.lastSync=b.lastSync;if(!save())throw Error('Не удалось сохранить данные LIFEOS');return {counts:c,written:n};}
+async function sync(){
+if(SYNCING)throw Error('Синхронизация уже выполняется');SYNCING=true;
+try{
+var h=await loadHandle();if(!h)throw Error('Сначала подключи папку Vault');if(!await permission(h))throw Error('Нет разрешения на чтение и запись');
+var bridge=B(),root=await h.getDirectoryHandle(bridge.folder||ROOT,{create:true}),files=await readDir(root,bridge.folder||ROOT,[]),c=merge(files),notes=collect(),n=0;
+for(var x of notes)if(await write(h,x.path,x.content))n++;
+bridge.lastSync=new Date().toISOString();bridge.lastImport=bridge.lastSync;bridge.lastExport=bridge.lastSync;
+S().integrations.obsidian.connected=true;S().integrations.obsidian.lastSync=bridge.lastSync;
+if(!save())throw Error('Не удалось сохранить данные LIFEOS');
+return {counts:c,written:n};
+}finally{SYNCING=false;}
+}
 function download(name,content,type){var u=URL.createObjectURL(new Blob([content],{type:type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1200);}
 function exportMd(){var pack=collect().map(function(x){return '<!-- FILE: '+x.path+' -->\n'+x.content;}).join('\n\n');download('LIFEOS-Obsidian-'+new Date().toISOString().slice(0,10)+'.md',pack,'text/markdown;charset=utf-8');B().lastExport=new Date().toISOString();save();toast('Markdown-пакет подготовлен','success');}
 function backup(){download('LIFEOS-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'life-os-backup',version:1,exportedAt:new Date().toISOString(),data:S()},null,2),'application/json');toast('Полная копия скачана','success');}
@@ -63,6 +83,15 @@ html+='</div><p class="lifeos-muted small">Записи объединяются
 html+='<section class="lifeos-panel"><div class="lifeos-panel-head"><div><div class="lifeos-eyebrow">CAPTURE</div><h2>Быстрая заметка</h2></div></div><label class="lifeos-field"><span>Заголовок</span><input id="lifeosObsidianTitle" maxlength="140" placeholder="Идея, вывод, наблюдение"></label><label class="lifeos-field"><span>Содержание</span><textarea id="lifeosObsidianBody" rows="4" maxlength="8000" placeholder="Что важно запомнить и применить?"></textarea></label><label class="lifeos-field"><span>Теги</span><input id="lifeosObsidianTags" maxlength="300" placeholder="кайдзен, обучение, идеи"></label><button class="lifeos-button primary" onclick="lifeosObsidianSaveNote()">Сохранить знание</button><div class="lifeos-knowledge-list">'+(s.secondBrainItems||[]).slice(-5).reverse().map(function(x){return '<article><strong>'+esc(x.title||'Без названия')+'</strong><p>'+esc(x.body||'')+'</p></article>';}).join('')+'</div></section><input id="lifeosObsidianFiles" type="file" accept=".md,.json,.txt" multiple hidden onchange="lifeosObsidianFilesSelected(this.files)"></div>';
 app.innerHTML=html;
 }
+
+window.addEventListener('lifeos:saved',function(){
+ if(SYNCING||!window.showDirectoryPicker)return;
+ if(AUTO_SYNC_TIMER)clearTimeout(AUTO_SYNC_TIMER);
+ AUTO_SYNC_TIMER=setTimeout(async function(){
+  try{var h=await loadHandle();if(!h)return;var p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')return;await sync();}
+  catch(e){console.debug('[LIFEOS Obsidian auto-sync]',e);}
+ },1400);
+});
 window.lifeosObsidianConnect=function(){connect().catch(function(e){toast(e.message||'Ошибка подключения','error');});};
 window.lifeosObsidianSync=function(){sync().then(function(r){toast('Импортировано '+(r.counts.added+r.counts.updated)+', записано '+r.written,'success');render();}).catch(function(e){toast(e.message||'Ошибка синхронизации','error');});};
 window.lifeosObsidianExport=exportMd;window.lifeosObsidianImport=function(){var i=document.getElementById('lifeosObsidianFiles');if(i)i.click();};
