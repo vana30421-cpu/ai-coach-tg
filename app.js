@@ -845,7 +845,7 @@ function navigate(page, silent){
     notifications: window.renderNotifications || renderNotifications,
     snapshot: window.renderSnapshot || renderSnapshot, recommendations: window.renderRecommendations || renderRecommendations,
     dailyReport: renderDailyReport, weeklyReport: renderWeeklyReport,
-    goals: renderGoals, notes: renderNotes,
+    goals: renderGoals, kaizen: function(){if(window.renderKaizen)window.renderKaizen();else renderStub('Кайдзен');}, notes: renderNotes,
     more: renderMore, stats: renderStats, detailedStats: renderDetailedStats, journal: window.renderJournal || renderJournal,
     learningPractice: renderLearningPractice, detoxReview: renderDetoxReview, personalization: renderPersonalizationSurvey,
     timer: window.renderTimer || renderTimer, domains: renderDomains,
