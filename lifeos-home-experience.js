@@ -109,7 +109,7 @@
     ];
     var categoryByKey={
       dashboard:'work',tasks:'work',projects:'work',schedule:'work',focus:'work',eveningReview:'work',
-      spheres:'growth',coach:'growth',coachChat:'growth',habitList:'growth',habitCatalog:'growth',brain:'growth',antistress:'growth',
+      spheres:'growth',kaizen:'work',goals:'work',notes:'knowledge',coach:'growth',coachChat:'growth',habitList:'growth',habitCatalog:'growth',brain:'growth',antistress:'growth',
       learning:'learning',levels:'learning',english:'learning',skills:'learning',games:'learning',materials:'learning',
       health:'health',water:'health',mood:'health',sleep:'health',sleepCalendar:'health',
       vision:'health',vision60:'health',vision62:'health',visiontrack:'health',visiontips:'health',
