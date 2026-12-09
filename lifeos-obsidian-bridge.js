@@ -40,7 +40,7 @@ var expected=note(type,original),changed=expected!==String(file.content||''),fro
 x.updatedAt=new Date(changed?(Math.max(frontTime,fileTime)||Date.now()):(frontTime||fileTime||Date.now())).toISOString();
 return {type:type,item:x};
 }
-function arrayFor(type,s){var map={task:'tasks',goal:Array.isArray(s.customGoals)?'customGoals':'goals',habit:'habits',project:'projects',journal:'journalEntries',knowledge:'secondBrainItems',calendar:'calendarEvents',note:'customNotes'};
+function arrayFor(type,s){var map={task:'tasks',goal:Array.isArray(s.customGoals)?'customGoals':'goals',habit:'habits',project:'projects',journal:'journalEntries',knowledge:'secondBrainItems',calendar:'calendarEvents',travel:'travelPlans',note:'customNotes'};
 if(type==='review'){s.weeklyReview=s.weeklyReview||{history:[]};return s.weeklyReview.history||(s.weeklyReview.history=[]);}
 if(type==='kaizen'){s.kaizen=s.kaizen||{entries:[]};return s.kaizen.entries||(s.kaizen.entries=[]);}
 var k=map[type];if(!k)return null;return Array.isArray(s[k])?s[k]:(s[k]=[]);}
