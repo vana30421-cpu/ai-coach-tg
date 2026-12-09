@@ -1,0 +1,9 @@
+{
+  "id": "lifeos-bridge",
+  "name": "LIFEOS Bridge",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Связь LIFEOS с Obsidian: структура Vault и безопасный приём заметок по URI.",
+  "author": "LIFEOS",
+  "isDesktopOnly": false
+}
