@@ -2,10 +2,10 @@ const { Plugin, Notice, normalizePath } = require('obsidian');
 module.exports = class LifeOSBridgePlugin extends Plugin {
  async onload() {
   this.addCommand({id:'create-vault-structure',name:'LIFEOS: create vault structure',callback:async()=>{
-   const folders=['LIFEOS','LIFEOS/Tasks','LIFEOS/Goals','LIFEOS/Habits','LIFEOS/Projects','LIFEOS/Journal','LIFEOS/Knowledge','LIFEOS/Calendar','LIFEOS/Reviews','LIFEOS/Kaizen','LIFEOS/Inbox'];
+   const folders=['LIFEOS','LIFEOS/Tasks','LIFEOS/Goals','LIFEOS/Habits','LIFEOS/Projects','LIFEOS/Journal','LIFEOS/Knowledge','LIFEOS/Calendar','LIFEOS/Reviews','LIFEOS/Kaizen','LIFEOS/Travel','LIFEOS/Inbox'];
    for(const folder of folders)if(!(await this.app.vault.adapter.exists(folder)))await this.app.vault.createFolder(folder);
    const path='LIFEOS/00 - LIFEOS.md';
-   if(!(await this.app.vault.adapter.exists(path)))await this.app.vault.create(path,'# LIFEOS\n\nЛичная система целей, действий, знаний и постоянных улучшений.\n\n- [[Tasks/Tasks]]\n- [[Goals/Goals]]\n- [[Habits/Habits]]\n- [[Projects/Projects]]\n- [[Journal/Journal]]\n- [[Knowledge/Knowledge]]\n- [[Calendar/Calendar]]\n- [[Reviews/Reviews]]\n- [[Kaizen/Kaizen]]\n');
+   if(!(await this.app.vault.adapter.exists(path)))await this.app.vault.create(path,'# LIFEOS\n\nЛичная система целей, действий, знаний и постоянных улучшений.\n\n- [[Tasks/Tasks]]\n- [[Goals/Goals]]\n- [[Habits/Habits]]\n- [[Projects/Projects]]\n- [[Journal/Journal]]\n- [[Knowledge/Knowledge]]\n- [[Calendar/Calendar]]\n- [[Reviews/Reviews]]\n- [[Kaizen/Kaizen]]\n- [[Travel/Travel]]\n');
    new Notice('Структура LIFEOS создана в Vault.');
   }});
   this.addCommand({id:'open-dashboard',name:'LIFEOS: open dashboard note',callback:async()=>{
