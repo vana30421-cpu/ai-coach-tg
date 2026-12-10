@@ -270,3 +270,8 @@ test('final layout normalization keeps Telegram WebView and desktop content with
   assert.match(index,/env\(safe-area-inset-bottom,0px\)/);
   assert.match(sw,/const CACHE='life-os-v\d+'/);
 });
+
+test('Pages Jarvis endpoint contains Margulan methodology guardrails',()=>{
+  const api=fs.readFileSync('functions/api/jarvis.js','utf8');
+  for(const phrase of ['Ты НЕ Маргулан Сейсембай','пять фильтров','3–5 уровней','Не выдумывай цитаты'])assert.ok(api.includes(phrase),phrase);
+});

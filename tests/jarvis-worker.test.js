@@ -151,3 +151,20 @@ test('Gemini system prompt explicitly uses selected Jarvis memory', async () => 
   assert.match(payload.systemInstruction.parts[0].text, /явно сохранённую пользователем долговременную память/);
   assert.match(payload.systemInstruction.parts[0].text, /Предпочитает краткие ответы/);
 });
+
+test('Jarvis applies Margulan public methodologies without impersonating the author', async () => {
+  let called = null;
+  const worker = createWorker(async (url, init) => {
+    called = { url: String(url), init };
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Разберём систему.' }] } }] }), { status: 200 });
+  });
+  const res = await worker.fetch(request({ provider: 'gemini', message: 'Как улучшить привычку?' }), env);
+  assert.equal(res.status, 200);
+  const prompt = JSON.parse(called.init.body).systemInstruction.parts[0].text;
+  assert.match(prompt, /Ты НЕ Маргулан Сейсембай/);
+  assert.match(prompt, /пять фильтров/);
+  assert.match(prompt, /Кайдзен/);
+  assert.match(prompt, /3–5 уровней/);
+  assert.match(prompt, /цель → ближайшее действие/);
+  assert.match(prompt, /Не выдумывай цитаты/);
+});
