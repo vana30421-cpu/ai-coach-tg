@@ -14,7 +14,7 @@ test('productivity UX module loads after core app and is precached', () => {
   assert.ok(appIndex >= 0);
   assert.ok(uxIndex > appIndex);
   assert.ok(sw.includes('./lifeos-productivity-ux.js'));
-  assert.ok(sw.includes("const CACHE='life-os-v213'"));
+  assert.ok(sw.includes("const CACHE='life-os-v214'"));
 });
 
 test('task quick add, speech input, and one-tap duration/deadline shortcuts exist', () => {

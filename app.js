@@ -845,7 +845,7 @@ function navigate(page, silent){
     notifications: window.renderNotifications || renderNotifications,
     snapshot: window.renderSnapshot || renderSnapshot, recommendations: window.renderRecommendations || renderRecommendations,
     dailyReport: renderDailyReport, weeklyReport: renderWeeklyReport,
-    goals: renderGoals, notes: renderNotes,
+    goals: renderGoals, kaizen: function(){if(window.renderKaizen)window.renderKaizen();else renderStub('Кайдзен');}, travel: function(){if(window.renderTravel)window.renderTravel();else renderStub('Поездки');}, notes: renderNotes,
     more: renderMore, stats: renderStats, detailedStats: renderDetailedStats, journal: window.renderJournal || renderJournal,
     learningPractice: renderLearningPractice, detoxReview: renderDetoxReview, personalization: renderPersonalizationSurvey,
     timer: window.renderTimer || renderTimer, domains: renderDomains,
@@ -4137,22 +4137,21 @@ function renderMore(){
     {title:'🎯 Основное',items:[
       {key:'walks',emoji:'🚶',label:'Прогулки'},
       {key:'leisure',emoji:'🎬',label:'Досуг и коллекции'},
-      {key:'dashboard',emoji:'🏠',label:'Главная'},
       {key:'spheres',emoji:'🎯',label:'Сферы'},
       {key:'projects',emoji:'📁',label:'Проекты'},
-      {key:'ai',emoji:'✧',label:'Джарвис'},
       {key:'coach',emoji:'💬',label:'AI-Коуч'},
       {key:'coachChat',emoji:'💭',label:'Чат с коучем'},
       {key:'schedule',emoji:'📅',label:'Расписание'},
       {key:'focus',emoji:'⏱',label:'Фокус'},
-      {key:'eveningReview',emoji:'🌙',label:'Вечерний обзор'}
+      {key:'eveningReview',emoji:'🌙',label:'Вечерний обзор'},
+      {key:'kaizen',emoji:'↗',label:'Кайдзен'},
+      {key:'travel',emoji:'🧳',label:'Режим поездки'}
     ]},
     {title:'📊 Отчёты',items:[
       {key:'dailyReport',emoji:'📊',label:'Отчёт дня'},
       {key:'weeklyReview',emoji:'📈',label:'Итоги недели'},
       {key:'monthlyReview',emoji:'📆',label:'Итоги месяца'},
       {key:'achievements',emoji:'🏆',label:'Достижения'},
-      {key:'stats',emoji:'📊',label:'Статистика'}
     ]},
     {title:'🎮 Геймификация',items:[
       {key:'gamesHub',emoji:'🎮',label:'Игры'},
@@ -4169,7 +4168,6 @@ function renderMore(){
       {key:'sleepCalendar',emoji:'📅',label:'Календарь сна'}
     ]},
     {title:'👁 Зрение',items:[
-      {key:'vision',emoji:'👁',label:'Обзор'},
       {key:'vision60',emoji:'🤸',label:'Упражнения'},
       {key:'vision62',emoji:'🌟',label:'62-дневный путь'},
       {key:'visiontrack',emoji:'📊',label:'Трекер'},
@@ -4182,7 +4180,6 @@ function renderMore(){
       {key:'screentracker',emoji:'📊',label:'Трекер экрана'}
     ]},
     {title:'🎓 Обучение',items:[
-      {key:'learning',emoji:'🎓',label:'Обучение'},
       {key:'levels',emoji:'🌱',label:'Уровни'},
       {key:'english',emoji:'🇬🇧',label:'English'},
       {key:'skills',emoji:'💎',label:'Навыки'},
@@ -4196,9 +4193,9 @@ function renderMore(){
     ]},
     {title:'🧠 Личные знания и интеграции',items:[
       {key:'obsidian',emoji:'🧠',label:'Второй мозг'},
+      {key:'goals',emoji:'🎯',label:'Цели'},
+      {key:'notes',emoji:'📝',label:'Заметки'},
       {key:'journal',emoji:'📔',label:'Личный дневник'},
-      {key:'obsidianIntegration',emoji:'📓',label:'Obsidian Vault'},
-      {key:'ai',emoji:'✦',label:'Gemini / OpenAI · Джарвис'},
       {key:'telegramSetup',emoji:'📨',label:'Telegram-коуч'}
     ]},
     {title:'⚙️ Система',items:[
