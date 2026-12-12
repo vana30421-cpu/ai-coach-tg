@@ -10,7 +10,7 @@ function fixture(){
  const page={children:[],appendChild(node){this.children.push(node);}};
  const app={innerHTML:''};let saved=0,opened='';
  const sandbox={console,Date,Math,Number,String,Array,Object,JSON,RegExp,Promise,
-  state:{tasks:[{id:'preserve'}]},document:{readyState:'complete',querySelector(q){return q==='#app .page'?page:null;},getElementById(id){if(id==='app')return app;if(id==='lifeosLearningOSPanel')return page.children.find(x=>x.id===id)||null;if(id==='learningOSResult')return {value:'Практический результат, который можно проверить на деле.'};if(id==='learningOSReflection')return {value:'Что сработало и что нужно улучшить.'};return null;},createElement(){return {innerHTML:'',firstElementChild:{id:'lifeosLearningOSPanel'}};}},
+  state:{tasks:[{id:'preserve'}]},document:{readyState:'complete',querySelector(q){return q==='#app .page'?page:null;},getElementById(id){return id==='app'?app:null;},createElement(){return {innerHTML:'',firstElementChild:{id:'lifeosLearningOSPanel'}};}},
   renderLearning(){page.rendered=true;},save(){saved++;},toast(){},openSheet(title,html){opened=title+html;},closeSheet(){},confirm(){return true;},scrollTo(){},
  };
  sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(source,sandbox);
