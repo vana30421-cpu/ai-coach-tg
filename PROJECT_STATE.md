@@ -1,3 +1,10 @@
+
+## 2026-12-12 — 90-day Learning OS (additive, in progress)
+- Added an offline-first learning route extension: a 90-day default path covering personal effectiveness, communication/negotiation, and business execution.
+- Each weekly stage includes measurable outcome, skills, knowledge map, preselected resources, practical assignment, and evidence criterion. Weekly completion requires a written practice result and reflection; resource status and progress are stored additively under `state.learningOS`.
+- Existing learning renderer, curricula, local records, and lesson progress are preserved. Module is integrated after existing learning modules and added to Service Worker precache.
+- Automated regression tests added for route wiring, 12-week roadmap, evidence-gated completion, additive persistence, and offline asset registration. CI and Pages deployment must pass before release is considered confirmed; physical Android/Telegram WebView testing remains outstanding.
+
 ## 2026-12-06 — Productivity and task-entry UX (additive)
 
 - Added a lightweight offline-first UX layer for the existing task screen: quick task entry, voice dictation for text fields where browser speech recognition is available, one-tap duration presets (5–90 minutes), deadline shortcuts (today/tomorrow/next week/no date), and difficulty shortcuts.
