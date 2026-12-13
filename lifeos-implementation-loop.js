@@ -29,7 +29,7 @@ function reminder(item,kind,at,title,note){
  if(typeof window.lifeNoticeRefresh==='function')window.lifeNoticeRefresh();
 }
 function syncReminders(item){
- if(item.actionAt)reminder(item,'action',item.actionAt,'Внедрить: '+item.title,'Первый шаг: '+(item.firstAction||item.application||'Открыть LIFEOS → Внедрение'));
+ if(item.actionAt)reminder(item,'action',item.actionAt,(item.status==='planned'?'Внедрить: ':'Разобрать находку: ')+item.title,'Первый шаг: '+(item.firstAction||item.application||'Открыть LIFEOS → Внедрение'));
  if(item.reviewAt)reminder(item,'review',item.reviewAt,'Проверить внедрение: '+item.title,'Что изменилось? Есть ли доказательство результата?');
 }
 function byId(value){return data().items.find(function(x){return String(x.id)===String(value);});}
@@ -96,12 +96,12 @@ window.lifeOSImplementationPlan=function(id){
  var application=prompt('Где и как применишь эту идею?',x.application||'');if(application===null)return;
  var first=prompt('Какое конкретное действие сделаешь первым?',x.firstAction||'');if(first===null)return;
  var when=prompt('Дата и время внедрения (ГГГГ-ММ-ДДTЧЧ:ММ)',x.actionAt||dateAfter(1));if(when===null)return;
- x.application=application.trim();x.firstAction=first.trim();x.actionAt=when;x.status='planned';x.updatedAt=new Date().toISOString();syncReminders(x);if(save())render();
+ if(!application.trim()||!first.trim()){window.toast&&window.toast('Укажи применение и конкретный первый шаг','warning');return;}if(!Number.isFinite(new Date(when).getTime())){window.toast&&window.toast('Проверь дату внедрения','warning');return;}x.application=application.trim();x.firstAction=first.trim();x.actionAt=when;x.status='planned';x.updatedAt=new Date().toISOString();syncReminders(x);if(save())render();
 };
 window.lifeOSImplementationApply=function(id){
  var x=byId(id);if(!x)return;
  var proof=prompt('Что именно ты сделал? Запиши факт или доказательство внедрения.');if(proof===null||!proof.trim()){window.toast&&window.toast('Нужно зафиксировать реальное действие','warning');return;}
- x.evidence=proof.trim();x.status='implemented';x.implementedAt=new Date().toISOString();x.updatedAt=x.implementedAt;
+ x.evidence=proof.trim();x.status='implemented';x.implementedAt=new Date().toISOString();x.updatedAt=x.implementedAt;var notices=root().notifications;if(notices&&Array.isArray(notices.reminders))notices.reminders.forEach(function(r){if(r.id==='impl_'+x.id+'_action')r.done=true;});
  if(!x.reviewAt)x.reviewAt=dateAfter(7);syncReminders(x);if(save()){window.toast&&window.toast('Внедрение зафиксировано. LIFEOS напомнит проверить эффект.','success');render();}
 };
 window.lifeOSImplementationReview=function(id){
@@ -111,7 +111,7 @@ window.lifeOSImplementationReview=function(id){
  var n=root().notifications;if(n&&Array.isArray(n.reminders))n.reminders.forEach(function(r){if(r.id==='impl_'+x.id+'_review')r.done=true;});
  if(save()){window.toast&&window.toast('Проверка сохранена','success');render();}
 };
-window.lifeOSImplementationReopen=function(id){var x=byId(id);if(!x)return;x.status='planned';x.reviewAt=dateAfter(7);x.updatedAt=new Date().toISOString();syncReminders(x);if(save())render();};
+window.lifeOSImplementationReopen=function(id){var x=byId(id);if(!x)return;x.status='planned';x.actionAt=dateAfter(1);x.reviewAt=dateAfter(7);x.updatedAt=new Date().toISOString();syncReminders(x);if(save())render();};
 window.lifeOSImplementationEdit=function(id){
  var x=byId(id);if(!x)return;
  var title=prompt('Название',x.title);if(title===null)return;
