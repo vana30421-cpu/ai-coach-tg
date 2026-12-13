@@ -1,3 +1,11 @@
+## 2026-12-13 — 50 cognitive exercises (implementation added; verification pending)
+- Added a dedicated offline-first catalogue of 50 distinct practical exercises across 10 domains: attention, memory, mathematics, logic, verbal skills, flexibility, spatial reasoning, estimation, planning, and critical reasoning.
+- Each item has a unique ID, objective/skill, task prompt, answer or open-response criterion, and feedback explanation. Memory tasks use a timed display before recall; completed items and attempt history are saved additively under `state.cognitiveExerciseProgress`.
+- Integrated the catalogue into the existing Memory screen without replacing the existing working/short-term memory exercises or FSRS review flow.
+- Added regression tests for catalog count/uniqueness, category diversity, answer checking, persistence, route integration, and offline precache.
+- App build marker: `LIFEOS-20261213-1`; Service Worker cache: `life-os-v216`.
+- GitHub Actions verification is running for the latest commit. Pages deployment and physical Android/Telegram WebView verification are not yet confirmed.
+
 
 ## 2026-12-12 — 90-day Learning OS (additive, in progress)
 - Added an offline-first learning route extension: a 90-day default path covering personal effectiveness, communication/negotiation, and business execution.
