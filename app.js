@@ -845,7 +845,7 @@ function navigate(page, silent){
     notifications: window.renderNotifications || renderNotifications,
     snapshot: window.renderSnapshot || renderSnapshot, recommendations: window.renderRecommendations || renderRecommendations,
     dailyReport: renderDailyReport, weeklyReport: renderWeeklyReport,
-    goals: renderGoals, kaizen: function(){if(window.renderKaizen)window.renderKaizen();else renderStub('Кайдзен');}, travel: function(){if(window.renderTravel)window.renderTravel();else renderStub('Поездки');}, notes: renderNotes,
+    goals: renderGoals, kaizen: function(){if(window.renderKaizen)window.renderKaizen();else renderStub('Кайдзен');}, travel: function(){if(window.renderTravel)window.renderTravel();else renderStub('Поездки');}, notes: renderNotes, implementation: window.renderImplementation || function(){renderStub('Внедрение знаний');},
     more: renderMore, stats: renderStats, detailedStats: renderDetailedStats, journal: window.renderJournal || renderJournal,
     learningPractice: renderLearningPractice, detoxReview: renderDetoxReview, personalization: renderPersonalizationSurvey,
     timer: window.renderTimer || renderTimer, domains: renderDomains,
@@ -4834,6 +4834,7 @@ function renderPersonalCollection(kind){
     html+='<div class="card mb-2"><div class="row-between"><div class="list-title">'+esc(item.title||item.text||'Без названия')+'</div><button class="btn btn-ghost btn-sm" onclick="deletePersonalCollection(\''+kind+'\',\''+esc(item.id)+'\')">Удалить</button></div>';
     if(item.category)html+='<div class="footnote">'+esc(item.category)+'</div>';
     if(item.note)html+='<div class="body-text mt-2">'+esc(item.note)+'</div>';else if(kind==='journal'&&item.text)html+='<div class="body-text mt-2">'+esc(item.text)+'</div>';
+    if(kind==='notes')html+='<button class="btn btn-ghost btn-sm mt-2" onclick="lifeOSImplementationCaptureExisting(\''+esc(item.id)+'\')">⚙️ Перевести во внедрение</button>';
     if(item.createdAt)html+='<div class="footnote mt-2">'+new Date(item.createdAt).toLocaleString('ru-RU')+'</div>';
     if(kind==='goals')html+='<button class="btn '+(item.done?'btn-ghost':'btn-primary')+' btn-sm mt-2" onclick="togglePersonalGoal(\''+esc(item.id)+'\')">'+(item.done?'✓ Выполнено':'Отметить выполненной')+'</button>';
     html+='</div>';

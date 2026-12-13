@@ -44,5 +44,5 @@ test('resource status is persisted additively without changing existing tasks',(
 test('module is loaded by the real learning route and precached offline',()=>{
  assert.match(index,/lifeos-learning-os\.js\?v=20261212-1/);
  assert.match(sw,/\.\/lifeos-learning-os\.js/);
- assert.match(sw,/life-os-v216/);
+ assert.match(sw,/life-os-v217/);
 });

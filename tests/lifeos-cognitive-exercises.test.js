@@ -53,6 +53,6 @@ test('real memory screen links to catalog and new script is loaded and cached of
  assert.ok(app.includes('50 разных практических заданий'));
  assert.ok(index.includes('lifeos-cognitive-exercises.js?v=20261213-1'));
  assert.ok(index.includes('LIFEOS-20261213-1'));
- assert.ok(sw.includes("const CACHE='life-os-v216'"));
+ assert.ok(sw.includes("const CACHE='life-os-v217'"));
  assert.ok(sw.includes("'./lifeos-cognitive-exercises.js'"));
 });
