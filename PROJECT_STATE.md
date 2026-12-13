@@ -1,3 +1,10 @@
+## 2026-12-13 — Cognitive exercises discoverability fix
+- Kept the existing 50 unique exercises across 10 categories; this change fixes discoverability rather than duplicating the catalogue.
+- Added direct catalogue access from the dashboard, Learning screen, and Memory screen, plus a dedicated `cognitive` navigation route.
+- Loaded the exercise catalogue before `app.js` so its renderer is registered before app navigation initializes.
+- Bumped the front-end build marker and Service Worker cache to `LIFEOS-20261213-2` / `life-os-v218` to force clients to refresh the affected assets.
+- Added regression assertions for all entry points, route registration, script order, and cache version. Pages deployment and physical Android/Telegram WebView verification remain pending until independently confirmed.
+
 ## 2026-12-13 — 50 cognitive exercises (implementation added; verification pending)
 - Added a dedicated offline-first catalogue of 50 distinct practical exercises across 10 domains: attention, memory, mathematics, logic, verbal skills, flexibility, spatial reasoning, estimation, planning, and critical reasoning.
 - Each item has a unique ID, objective/skill, task prompt, answer or open-response criterion, and feedback explanation. Memory tasks use a timed display before recall; completed items and attempt history are saved additively under `state.cognitiveExerciseProgress`.
