@@ -49,10 +49,14 @@ test('wrong answers are recorded without falsely marking mastery',()=>{
 });
 
 test('real memory screen links to catalog and new script is loaded and cached offline',()=>{
- assert.ok(app.includes('renderCognitiveExercises()'));
+ assert.match(app,/navigate.{0,30}cognitive/);
+ assert.ok(app.includes("cognitive: window.renderCognitiveExercises"));
+ assert.ok(app.includes('50 когнитивных упражнений'));
+ assert.ok(app.includes("navigate(\\'cognitive\\')"));
  assert.ok(app.includes('50 разных практических заданий'));
- assert.ok(index.includes('lifeos-cognitive-exercises.js?v=20261213-1'));
- assert.ok(index.includes('LIFEOS-20261213-1'));
- assert.ok(sw.includes("const CACHE='life-os-v217'"));
+ assert.ok(index.includes('lifeos-cognitive-exercises.js?v=20261213-2'));
+ assert.ok(index.indexOf('lifeos-cognitive-exercises.js?v=20261213-2')<index.indexOf('app.js?v=20261213-2'));
+ assert.ok(index.includes('LIFEOS-20261213-2'));
+ assert.ok(sw.includes("const CACHE='life-os-v218'"));
  assert.ok(sw.includes("'./lifeos-cognitive-exercises.js'"));
 });
