@@ -49,7 +49,7 @@ test('wrong answers are recorded without falsely marking mastery',()=>{
 });
 
 test('real memory screen links to catalog and new script is loaded and cached offline',()=>{
- assert.ok(app.includes('renderCognitiveExercises()'));
+ assert.ok(app.includes("onclick=\\\"navigate(\\\\'cognitive\\\\')\\\""));
  assert.ok(app.includes("cognitive: window.renderCognitiveExercises"));
  assert.ok(app.includes('50 когнитивных упражнений'));
  assert.ok(app.includes("navigate(\\'cognitive\\')"));
