@@ -7,7 +7,7 @@ const source=fs.readFileSync('lifeos-cognitive-exercises.js','utf8');
 const app=fs.readFileSync('app.js','utf8');
 const index=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
-const input={value:''};
+const input={value:'',focus(){}};
 const context={window:{state:{},save(){this.saved=true;},openSheet(title,html){this.lastSheet={title,html};}},document:{getElementById(id){return id==='cognitiveAnswer'?input:null;}}};
 vm.runInNewContext(source,context,{timeout:1000});
 const catalog=context.window.LIFEOS_COGNITIVE_EXERCISES;
