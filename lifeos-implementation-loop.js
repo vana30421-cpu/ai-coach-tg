@@ -82,6 +82,14 @@ function render(){
   syncReminders(item);save();window.toast&&window.toast('Записано и поставлено на контроль','success');render();
  });
 }
+window.lifeOSImplementationCaptureExisting=function(noteId){
+ var notes=Array.isArray(root().customNotes)?root().customNotes:[],note=notes.find(function(x){return String(x.id)===String(noteId);});if(!note)return;
+ var existing=data().items.find(function(x){return x.sourceId===String(noteId);});
+ if(existing){window.navigate&&window.navigate('implementation');return;}
+ var title=String(note.title||note.text||'Новая находка').slice(0,120),insight=String(note.note||note.text||note.title||'').trim();
+ var item={id:id(),sourceId:String(noteId),title:title,insight:insight,source:'Заметки LIFEOS · '+String(note.category||'идея'),application:'',firstAction:'',actionAt:dateAfter(1),reviewAt:dateAfter(7),status:'captured',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),evidence:'',reflection:''};
+ data().items.unshift(item);if(save()){syncReminders(item);save();window.toast&&window.toast('Находка перенесена в систему внедрения','success');window.navigate&&window.navigate('implementation');}
+};
 window.renderImplementation=render;
 window.lifeOSImplementationPlan=function(id){
  var x=byId(id);if(!x)return;
